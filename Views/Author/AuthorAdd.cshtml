@@ -1,0 +1,22 @@
+﻿@model Book_Management.Models.Author
+
+<h2>Add New Author</h2>
+
+@using (Html.BeginForm("AuthorAdd", "Author", FormMethod.Post))
+{
+    <div>
+        <label>Author Name:</label>
+        @Html.TextBoxFor(m => m.AuthorName, new { @class = "form-control", @required = "required" })
+    </div>
+    <div>
+        <label> Author Number:</label>
+        @Html.TextBoxFor(m => m.AuthorNo, new { @class = "form-control", type = "number", @required = "required" })
+    </div>
+    <div>
+        <label>Author Country:</label>
+        @Html.TextBoxFor(m => m.AuthorContry, new { @class = "form-control" })
+    </div>
+
+    <button type="submit" class="btn btn-success">Save Author</button>
+    <a asp-action="AuthorIndex" class="btn btn-outline-dark">Back to List</a>
+}

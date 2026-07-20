@@ -1,0 +1,71 @@
+﻿@model List<Book_Management.Models.BookProduct>
+<form asp-action="Edit" method="post">
+    <table class="table">
+        <thead>
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                <tr>
+                    <input type="hidden" asp-for="@Model[i].BookID" />
+                </tr>
+                <tr>
+                    <th>Title</th>
+                    <td>
+                        <input asp-for="@Model[i].BookTitle" class="form-control" required/>
+                        <span  asp-validation-for="@Model[i].BookTitle" class="text-danger small"></span>
+                    </td>
+                </tr>  
+                <tr>
+                    <th>Author</th>
+                        <td>
+                            <input asp-for="@Model[i].Author.AuthorName" class="form-control" readonly />
+                            <input type="hidden" asp-for="@Model[i].AuthorID" class="form-control" readonly/>
+                        </td>
+                </tr>
+                <tr>
+                    <th>Genre</th>
+                    <td>
+                        <select asp-for="@Model[i].Genre" class="form-control">
+                            <option value="Fiction">Fiction</option>
+                            <option value="Non-fiction">Non-fiction</option>
+                            <option value="Mystery">Mystery</option>
+                            <option value="Sci-Fi">Sci-Fi</option>
+                            <option value="Biograph">Biography</option>
+                            <option value="Technical">Technical</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <th>ISBN</th>
+                    <td>
+                        <input asp-for="@Model[i].ISBN" class="form-control" readonly />
+                    </td>
+                </tr>
+                <tr>
+                    <th>Price</th>
+                    <td>
+                        <input asp-for="@Model[i].Price" type="number" step="0.01" class="form-control" required />
+                    </td>
+                </tr>
+            }
+        </thead>
+    </table>
+        
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-success">Save All Changes</button>
+        @foreach (var properties in Model)
+        {
+            <button type="button" class="btn btn-danger mb-1" onclick="ConfirmBookAction('@properties.BookID', 'delete','@properties.BookTitle')">
+                Delete
+            </button>
+        }
+        <a asp-action="Index" class="form-group btn btn-outline-dark">Back to List</a>
+    </div>
+ </form>
+<form id="globalDeleteForm" method="post" action="@Url.Action("Deleted", "BookProduct")">
+    <input type="hidden" name="id" id="deleteBookIdHidden" value="" />
+</form>
+@section Scripts
+{
+    <script src="~/js/BookActions.js" asp-append-version="true"></script>
+}

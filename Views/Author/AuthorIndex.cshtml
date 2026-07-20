@@ -1,0 +1,131 @@
+﻿@model Book_Management.ViewModels.PageList<Book_Management.Models.Author>
+@{
+	ViewData["Title"] = "Author List";
+}
+<h2 class="mb-4">@ViewData["Title"]</h2>
+<table class=" table table-light align-content-xl-end">
+	<tr>
+		<td>
+			<form asp-controller="Author" asp-action="Search" method="get">
+				<input type="text" name="stringSearch" required pattern="\s*\S+.*"/>
+				<button type="submit" class="btn btn-outline-primary">Search</button>
+				<a asp-action="AuthorIndex" class="form-group btn btn-outline-dark">Reset</a>
+			</form>
+		</td>
+		<td class="align-middle">
+			<form asp-controller="Author" asp-action="AuthorIndex" method="get" id="pageSizeForm" class="d-flex align-items-center justify-content-center gap-2">
+			<input type="hidden" name="pageNumber" value="1" />
+			<label class="text-muted small mb-2" for="pageSize">Row:</label>
+			<select name="pageSize" id="pageSize" class="form-select form-select-sm d-inline-block w-auto" onchange="this.form.submit()">
+				<!option value="5" @(Model.PageSize == 5 ? "selected" : "")>5</!option>
+				<!option value="10" @(Model.PageSize == 10 ? "selected" : "")>10</!option>
+				<!option value="20" @(Model.PageSize == 20 ? "selected" : "")>20</!option>
+			</select>
+			</form>
+		</td>
+		<td class="d-flex justify-content-end">
+			<a asp-action="AuthorAdd" class="btn btn-success btn-sm4">
+				+ Add Author
+			</a>
+		</td>
+		<td>
+			@* <a asp-controller="BookProduct" asp-action="Index" class="form-group btn btn-outline-dark">Back to Book List</a> *@
+			<button type="submit" form="bulkDeleteForm" id="btnBulkDelete" class="btn btn-danger btn-sm4" disabled onclick="return confirm('Are you sure you want to delete the selected Authors?');">
+				Delete Selected (<span id="selectedcount">0</span>)
+			</button>
+		</td>
+	</tr>
+</table>
+<form asp-controller="Author" asp-action="BulkAuthorDelete" method="post" id="bulkDeleteForm">
+	<table class="table table-striped table-hover align-middle">
+		<thead class="table-dark">
+			<tr>
+				<th scope="col"><input type="checkbox" id="selectAll" /></th>
+				<th scope="col">
+					<a asp-action="AuthorIndex"
+					   asp-route-Sorting="@(Context.Request.Query["Sorting"] == "AuthorName_asc" ? "AuthorName_desc" : Context.Request.Query["Sorting"] == "AuthorName_desc" ? "" : "AuthorName_asc")"
+					   class="text-white text-decoration-none">
+						Author Name
+						@(Context.Request.Query["Sorting"] == "AuthorName_asc" ? " ↑" : Context.Request.Query["Sorting"] == "AuthorName_desc" ? " ↓" : "")
+					</a>
+				</th>
+				<th scope="col">Author Number</th>
+				<th scope="col">
+					<a asp-action="AuthorIndex"
+					   asp-route-Sorting="@(Context.Request.Query["Sorting"] == "AuthorContry_asc" ? "AuthorContry_desc" : Context.Request.Query["Sorting"] == "AuthorContry_desc" ? "" : "AuthorContry_asc")"
+					   class="text-white text-decoration-none">
+						Author Country
+						@(Context.Request.Query["Sorting"] == "AuthorContry_asc" ? " ↑" : Context.Request.Query["Sorting"] == "AuthorContry_desc" ? " ↓" : "")
+					</a>
+				</th>
+				<th scope="col">Action</th>
+			</tr>
+		</thead>
+		<tbody>
+			@foreach(var properties in Model.items)
+			{
+				<tr>
+					<td>
+						<input type="checkbox" name="authorid" value="@properties.ID" class="box-checkbox" />
+					</td>
+					<td>@properties.AuthorName</td>
+					<td>@properties.AuthorNo</td>
+					<td>@properties.AuthorContry</td>
+					<td class="d-flex flex-column align-items-baseline">
+						<a asp-action="AuthorEdit" asp-route-id="@properties.ID" class="btn btn-success mb-1">
+							Edit
+						</a>
+						@* @using (Html.BeginForm("Deleted", "Author", new { id = @properties.ID }, FormMethod.Post))
+						{
+							<input type="submit" value="Delete" class="btn btn-danger mb-1" onclick="return confirm('Are you sure you want to delete this record?');" />
+
+						} *@
+						<button type="button" class="btn btn-danger mb-1" onclick="ConfirmAuthorAction('@properties.ID', 'delete','@properties.AuthorName')">
+							Delete
+						</button>
+						<a asp-controller="BookProduct" asp-action="Add" asp-route-authorid="@properties.ID" class="btn btn-success mb-1"
+						   title="Add New Book">+ Add New Book </a>
+
+					</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+</form>
+<form id="globalDeleteForm" method="post" action="@Url.Action("Deleted", "Author")">
+	<input type="hidden" name="id" id="deleteAuthorIdHidden" value="" />
+</form>
+@section Scripts
+{
+	<script src="~/js/AuthorActions.js" asp-append-version="true"></script>
+	<script src="~/js/BtnDisability.js" asp-append-version="true"></script>
+}
+@if (Model.TotalPages > 1)
+{
+	<nav aria-label="Author Data Page Navigation" class="mt-4">
+		<ul class="pagination pagination-sm justify-content-center">
+
+			<li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+				<a class="page-link" asp-action="AuthorIndex"
+				   asp-route-pageNumber="@(Model.CurrentPage - 1)"
+				   asp-route-pageSize="@Model.PageSize">Previous</a>
+			</li>
+
+			@for (int i = 1; i <= Model.TotalPages; i++)
+			{
+				<li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+					<a class="page-link" asp-action="AuthorIndex"
+					   asp-route-pageNumber="@i"
+					   asp-route-pageSize="@Model.PageSize">@i</a>
+				</li>
+			}
+
+			<li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+				<a class="page-link" asp-action="AuthorIndex"
+				   asp-route-pageNumber="@(Model.CurrentPage + 1)"
+				   asp-route-pageSize="@Model.PageSize">Next</a>
+			</li>
+
+		</ul>
+	</nav>
+}
