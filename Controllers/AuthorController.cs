@@ -102,6 +102,27 @@ namespace Book_Management.Controllers
             }
             return RedirectToAction("AuthorIndex");
         }
+        //[HttpGet]
+        //public async Task<IActionResult> AuthorDetails(int id)
+        //{
+        //    var singleA = await _authorRetriever.GetAuthorByIDAsync(id);
+        //    if (singleA == null)
+        //    {
+        //        return NotFound();
+        //    }
+        //    var viewDataList = new List<Author> { singleA };
+
+        //    return View(viewDataList);
+        //}
+        //[HttpPost]
+        //public async Task<IActionResult> AuthorDetails(List<Author> editAuthor)
+        //{
+        //    foreach (var auth in editAuthor)
+        //    {
+        //        await _authorRetriever.EditAuthor(auth);
+        //    }
+        //    return RedirectToAction("AuthorIndex");
+        //}
         [HttpPost]
         public async Task<IActionResult> BulkAuthorDelete(List<int> authorid)
         {

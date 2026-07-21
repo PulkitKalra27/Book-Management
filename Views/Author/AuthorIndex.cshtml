@@ -58,6 +58,7 @@
 						@(Context.Request.Query["Sorting"] == "AuthorContry_asc" ? " ↑" : Context.Request.Query["Sorting"] == "AuthorContry_desc" ? " ↓" : "")
 					</a>
 				</th>
+				<th scope="col">Total Books</th>
 				<th scope="col">Action</th>
 			</tr>
 		</thead>
@@ -71,6 +72,7 @@
 					<td>@properties.AuthorName</td>
 					<td>@properties.AuthorNo</td>
 					<td>@properties.AuthorContry</td>
+					<td>@properties.books.Count()</td>
 					<td class="d-flex flex-column align-items-baseline">
 						<a asp-action="AuthorEdit" asp-route-id="@properties.ID" class="btn btn-success mb-1">
 							Edit
@@ -83,9 +85,12 @@
 						<button type="button" class="btn btn-danger mb-1" onclick="ConfirmAuthorAction('@properties.ID', 'delete','@properties.AuthorName')">
 							Delete
 						</button>
+						<a asp-action="AuthorEdit" asp-route-id="@properties.ID" asp-route-actionType="Details" class="btn btn-dark mb-1">
+							Details
+						</a>
 						<a asp-controller="BookProduct" asp-action="Add" asp-route-authorid="@properties.ID" class="btn btn-success mb-1"
 						   title="Add New Book">+ Add New Book </a>
-
+						
 					</td>
 				</tr>
 			}

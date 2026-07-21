@@ -1,6 +1,6 @@
 ﻿@model List<Book_Management.Models.Author>
 <form asp-action="AuthorEdit" method="post">
-    <table class="table">
+    <table class="table" id="authorForm">
         <thead>
             @for (int i = 0; i < Model.Count; i++)
             {
@@ -10,47 +10,53 @@
                 <tr>
                     <th>Author Name</th>
                     <td>
-                        <input asp-for="@Model[i].AuthorName" class="form-control" required />
+                        <input asp-for="@Model[i].AuthorName" class="form-control toggle-input" required />
                     </td>
                 </tr>
                 <tr>
                     <th>Author Number</th>
                     <td>
-                        <input asp-for="@Model[i].AuthorNo" type="number" step="0.01" class="form-control" required />
+                        <input asp-for="@Model[i].AuthorNo" type="number" step="0.01" class="form-control toggle-input" required />
                     </td>
                 </tr>
                 <tr>
                     <th>Author Country</th>
                     <td>
-                        <input asp-for="@Model[i].AuthorContry" class="form-control" />
+                        <input asp-for="@Model[i].AuthorContry" class="form-control toggle-input" />
                     </td>
                 </tr>
-                
-     @*            <tr>
+
+                <tr id="DetailsView" class="d-none">
                     <th>Author Books</th>
                     <td>
-                        <select name="SelectedBookID" class="form-control form-select-sm" asp-items="ViewBag.BookList">
-						<option value="">-- Choose a Book --</option>
-						
-					</select>
+                        @{
+                            var showbooks = string.Join(", ", Model[i].books.Select(b => b.BookTitle));
+                         }
+                        <input type="text" value="@showbooks" class="form-control" readonly/>
                     </td>
-                </tr> *@    
-                
+                </tr>
             }
         </thead>
     </table>
 
     <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-success">Save All Changes</button>
+        <button type="submit" id="" class="btn btn-success btnhide ">Save All Changes</button>
+        <button type="button" id="btnshow" class="btn btn-warning d-none" onclick="EditMode()">Edit</button>
         @foreach (var properties in Model)
         {
-            @using (Html.BeginForm("Deleted", "Author", new { id = @properties.ID }, FormMethod.Post))
-            {
-                <input type="submit" value="Delete" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this record?');" />
+            <button type="button" id="btnhide" class="btn btn-danger mb-1 btnhide" onclick="ConfirmAuthorAction('@properties.ID', 'delete','@properties.AuthorName')">
+                Delete
+            </button>
+            <a id="btnhide" asp-action="AuthorEdit" asp-route-id="@properties.ID" asp-route-actionType="Details" class="btn btn-warning btnhide" >Cancel</a>
 
-            }
         }
-
         <a asp-action="AuthorIndex" class="form-group btn btn-outline-dark">Back to List</a>
     </div>
 </form>
+<form id="globalDeleteForm" method="post" action="@Url.Action("Deleted", "Author")">
+	<input type="hidden" name="id" id="deleteAuthorIdHidden" value="" />
+</form>
+@section Scripts
+{
+	<script src="~/js/AuthorActions.js" asp-append-version="true"></script>
+}

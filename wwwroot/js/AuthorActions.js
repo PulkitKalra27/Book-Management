@@ -22,3 +22,22 @@
         }
     });
 }
+document.addEventListener("DOMContentLoaded", function () {
+    const url = new URLSearchParams(window.location.search);
+    const actionType = url.get('actionType');
+    if (actionType === 'Details') {
+        document.getElementById('DetailsView').classList.remove('d-none');
+        const hidebtns = document.querySelectorAll('.btnhide');
+        hidebtns.forEach(Button => { Button.classList.add('d-none') });
+        document.getElementById('btnshow').classList.remove('d-none');
+        const inputs = document.querySelectorAll('.toggle-input');
+        inputs.forEach(input => { input.readOnly = true; input.classList.remove('form-control') });
+    }
+});
+function EditMode() {
+    const inputs = document.querySelectorAll('.toggle-input');
+    inputs.forEach(input => { input.readOnly = false; input.classList.add('form-control') });
+    const hidebtns = document.querySelectorAll('.btnhide');
+    hidebtns.forEach(Button => { Button.classList.remove('d-none') });
+    document.getElementById('btnshow').classList.add('d-none');
+}
