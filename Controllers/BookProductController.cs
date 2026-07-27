@@ -22,40 +22,46 @@ namespace Book_Management.Controllers
             _mapper = mapper;
         }
         [HttpGet]
-        public async Task<IActionResult> Index(string Sorting = "default",int pageNumber = 1, int pageSize = 5)
+        public async Task<IActionResult> Index(decimal? MinPrice, decimal? MaxPrice, string Sorting = "default", int pageNumber = 1, int pageSize = 5)
         {
             if (pageNumber < 1) pageNumber = 1;
-            var books = await _bookRetriever.GetAllBooksAsync();
-            var bookdata = books.Where(b => b.IsDeleted == false).AsQueryable();
+            var (books, totalcount, minprice,maxprice) = await _bookRetriever.GetPageAsync(pageNumber, pageSize, MinPrice,MaxPrice);
             switch(Sorting)
             {
                 case "title_asc":
-                    bookdata = bookdata.OrderBy(b => b.BookTitle);
+                    books = books.OrderBy(b => b.BookTitle);
                     break;
                 case "title_desc":
-                    bookdata = bookdata.OrderByDescending(b => b.BookTitle);
+                    books = books.OrderByDescending(b => b.BookTitle);
                     break;
                 case "genre_asc":
-                    bookdata = bookdata.OrderBy(b => b.Genre);
+                    books = books.OrderBy(b => b.Genre);
                     break;
                 case "genre_desc":
-                    bookdata = bookdata.OrderByDescending(b => b.Genre);
+                    books = books.OrderByDescending(b => b.Genre);
                     break;
                 case "default":
-                    bookdata = bookdata.OrderByDescending(b => b.BookID);
+                    books = books.OrderByDescending(b => b.BookID);
                     break;
             }
-            var Page = PageList<BookProduct>.Create(bookdata,pageNumber,pageSize);
+            ViewBag.MinPrice = MinPrice ?? 0;
+            ViewBag.MaxPrice = MaxPrice ?? 10000;
+            //if (Request.Headers["X-Requested-Width"]=="XMLHttpRequest")
+            //{
+            //    return PartialView("_PriceFilter", books.ToList());
+            //}
+
+            var Page = PageList<BookProduct>.Create(books.ToList(),totalcount,pageNumber,pageSize , minprice,maxprice);
             return View(Page);
         }
         [HttpGet]
-        public async Task<IActionResult> Search(string stringSearch, int pageNumber = 1, int pageSize = 5)
+        public async Task<IActionResult> Search(decimal? MinPrice, decimal? MaxPrice, string stringSearch, int pageNumber = 1, int pageSize = 5)
         {
             if (pageNumber < 1) pageNumber = 1;
             var searchbook = await _bookRetriever.GetAllBooksAsync();
             var searchbookdata = searchbook.AsQueryable().Where(s => s.BookTitle!.ToLower().Contains(stringSearch.ToLower()) 
                 || s.Genre!.Contains(stringSearch) || s.ISBN.ToString().Contains(stringSearch));
-            var page = PageList<BookProduct>.Create(searchbookdata, pageNumber, pageSize);
+            var page = PageList<BookProduct>.Created(searchbookdata, pageNumber, pageSize, MinPrice,MaxPrice);
             return View("Index", page); 
         }
         [HttpGet]
@@ -76,11 +82,19 @@ namespace Book_Management.Controllers
         public async Task<IActionResult> Add(BookProductViewModel model)
         {
             var bookexist = await _bookRetriever.GetAllBooksAsync();
-            var newBook = model.BookTitle.Trim().ToLower();
-            bool existance = bookexist.Any(b => !b.IsDeleted && b.BookTitle.Trim().ToLower() == newBook);
-            if (existance)
+            
+            var existance = bookexist.FirstOrDefault(b => !b.IsDeleted && (b.BookTitle.Trim().ToLower() == model.BookTitle.Trim().ToLower()
+                                                || b.ISBN == model.ISBN));
+            if (existance != null)
             {
-                ModelState.AddModelError("BookTitle", "Book already in the Library");
+                if(existance.BookTitle.Trim().ToLower() == model.BookTitle)
+                {
+                    ModelState.AddModelError("BookTitle", "Book already in the Library");
+                }
+                else
+                {
+                    ModelState.AddModelError("ISBN", "Same ISBN number exist");
+                }
             }
             if (!ModelState.IsValid)
             {

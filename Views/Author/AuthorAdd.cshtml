@@ -11,6 +11,7 @@
     <div>
         <label> Author Number:</label>
         @Html.TextBoxFor(m => m.AuthorNo, new { @class = "form-control", type = "number", @required = "required" })
+        <span asp-validation-for="AuthorNo" class="text-danger small"></span>
     </div>
     <div>
         <label>Author Country:</label>

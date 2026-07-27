@@ -29,3 +29,18 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+.searchable-select-wrapper {
+    width: 100%;
+}
+    .searchable-select-wrapper #searchbar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 2;
+        background-color: white;
+    }
+    .searchable-select-wrapper #searchbarmenu {
+        padding-top: calc(2.25rem+2px);
+        height: auto;
+    }

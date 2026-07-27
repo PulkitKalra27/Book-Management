@@ -26,7 +26,7 @@
 				</form>
 			</td>
 			<td class="d-flex justify-content-end">
-				<a asp-action="Add" asp-route-id="Models.BookID" class="btn btn-success btn-sm4">
+				<a asp-action="Add" class="btn btn-success btn-sm4">
 					+ Add Book
 				</a>
 			</td>
@@ -39,10 +39,46 @@
 				}
 				@if (ViewBag.Deletion == null)
 				{  } *@
+				<button type="submit" form="bulkDeleteForm" id="btnBulkDelete" class="btn btn-danger btn-sm4" disabled onclick="return confirm('Are you sure you want to delete the selected books?');">
+					Delete Selected (<span id="selectedcount" >0</span>)
+				</button>	
 				
-			<button type="submit" form="bulkDeleteForm" id="btnBulkDelete" class="btn btn-danger btn-sm4" disabled onclick="return confirm('Are you sure you want to delete the selected books?');">
-				Delete Selected (<span id="selectedcount" >0</span>)
-			</button>
+			</td>
+			<td>
+				<button type="button" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#pricemodal">
+					<i class="bi bi-sliders"></i>Filter
+				</button>
+
+				<div id="pricemodal" class="modal fade">
+					<div class="modal-dialog modal-dialog-centered">
+						<div class="modal-content">
+							<div class="modal-header">
+								<h5 class="modal-title">Select Price Range</h5>
+								<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+							</div>
+							<div class="modal-body">
+								<div class="slider-box">
+									<div class="slider-inputs">
+										₹<span id="input-min">@ViewBag.MinPrice</span>
+										<span class="text-muted">to</span>
+										₹<span id="input-max">@ViewBag.MaxPrice</span>
+									</div>
+									<div class="range-container">
+									<input type="range" id="slider-min" value="@ViewBag.MinPrice" min="0" max="20000" step="50" />
+									<input type="range" id="slider-max" value="@ViewBag.MaxPrice" min="0" max="20000" step="50" />
+									</div>
+								</div>
+							</div>
+							<div class="modal-footer">
+								<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+								<button type="button" class="btn btn-primary" onclick="PriceFilter()">Apply Filter</button>
+							</div>
+						</div>
+					</div>
+				</div>	
+				<div id="product-grid" class="mt-3">
+					<partial name="_PriceFilter" model="Model.items" />
+				</div>
 			</td>
 		</tr>
 	</table>
@@ -138,6 +174,7 @@
 	</script> *@
 	<script src="~/js/BtnDisability.js" asp-append-version="true"></script>
 	<script src="~/js/BookActions.js" asp-append-version="true"></script>
+	<script src="~/js/BookFilter.js" asp-append-version="true"></script>
 }
 
 @if (Model.TotalPages > 1)

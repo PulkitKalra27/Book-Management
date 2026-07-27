@@ -1,9 +1,9 @@
 ﻿function ConfirmAuthorAction(authorId, actionType, authorname) {
     const isDelete = actionType.toLowerCase() === 'delete';
     const titletxt = "Are you sure?";
-    const bodytxt = `Delete the author :"${authorname}" `;
-    const confirmButtonText ='Yes, Delete it';
-    const confirmButtonColor ='#dc3545';
+    const bodytxt = `Delete the author: ${authorname}`;
+    const confirmButtonText = "Yes, Delete it";
+    const confirmButtonColor = "#dc3545";
 
     Swal.fire({
         title: titletxt,
@@ -18,26 +18,49 @@
             if (isDelete) {
                 document.getElementById('deleteAuthorIdHidden').value = authorId;
                 document.getElementById('globalDeleteForm').submit();
-            } 
+            }
+            Swal.fire({
+                title: 'Success ✓',
+                text: 'Process Completed',
+                icon: 'success',
+                timer: 10000,
+                timerProgressBar: true,
+                showConfirmButton: false
+            });
         }
     });
 }
-document.addEventListener("DOMContentLoaded", function () {
+
+document.addEventListener('DOMContentLoaded', function () {
     const url = new URLSearchParams(window.location.search);
-    const actionType = url.get('actionType');
-    if (actionType === 'Details') {
+    const action = url.get('actionType');
+
+    if (action === 'Details') { 
         document.getElementById('DetailsView').classList.remove('d-none');
         const hidebtns = document.querySelectorAll('.btnhide');
-        hidebtns.forEach(Button => { Button.classList.add('d-none') });
+        hidebtns.forEach(Button => {
+            Button.classList.add('d-none');
+        });
         document.getElementById('btnshow').classList.remove('d-none');
         const inputs = document.querySelectorAll('.toggle-input');
-        inputs.forEach(input => { input.readOnly = true; input.classList.remove('form-control') });
+        inputs.forEach(input => {
+            input.readOnly = true;
+            input.classList.remove('form-control');
+        });
     }
 });
+
 function EditMode() {
     const inputs = document.querySelectorAll('.toggle-input');
-    inputs.forEach(input => { input.readOnly = false; input.classList.add('form-control') });
+    inputs.forEach(input => {
+        input.readOnly = false;
+        input.classList.add('form-control');
+    });
     const hidebtns = document.querySelectorAll('.btnhide');
-    hidebtns.forEach(Button => { Button.classList.remove('d-none') });
+    hidebtns.forEach(Button => {
+        Button.classList.remove('d-none');
+    });
     document.getElementById('btnshow').classList.add('d-none');
 }
+
+ 

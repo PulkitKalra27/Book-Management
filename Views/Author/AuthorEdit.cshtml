@@ -17,6 +17,7 @@
                     <th>Author Number</th>
                     <td>
                         <input asp-for="@Model[i].AuthorNo" type="number" step="0.01" class="form-control toggle-input" required />
+                        <span asp-validation-for="@Model[i].AuthorNo" class="text-danger small"></span>
                     </td>
                 </tr>
                 <tr>

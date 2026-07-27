@@ -15,14 +15,26 @@
         cancelButtonColor: '#6c757d',
         confirmButtonText: confirmButtonText
     }).then((result) => {
-        if (result.isConfirmed) {
-            if (isDelete) {
+        if (result.isConfirmed)
+        {
+            if (isDelete)
+            {
                 document.getElementById('deleteBookIdHidden').value = bookId;
                 document.getElementById('globalDeleteForm').submit();
-            } else {
+            }
+            else
+            {
                 document.getElementById('publishBookIdHidden').value = bookId;
                 document.getElementById('globalPublishForm').submit();
             }
+            Swal.fire({
+                title: 'Sucess ✓',
+                text: 'Process Compeleted',
+                icon: 'success',
+                timer: 10000,
+                timerProgressBar: true,
+                showConfirmButton:false
+            });
         }
     });
 }

@@ -19,7 +19,7 @@ namespace Book_Management.Controllers
             _authorRetriever = authorRetriever;
         }
         [HttpGet]
-        public async Task<IActionResult> AuthorIndex(string Sorting = "default", int pageNumber = 1, int pageSize = 5)
+        public async Task<IActionResult> AuthorIndex(decimal? MinPrice, decimal? MaxPrice,string Sorting = "default", int pageNumber = 1, int pageSize = 5)
         {
             if (pageNumber < 1) pageNumber = 1;
             var authors = await _authorRetriever.GetAllAuthorsAsync();
@@ -46,19 +46,19 @@ namespace Book_Management.Controllers
 
             }
             
-            var Page = PageList<Author>.Create(authordata, pageNumber, pageSize);
+            var Page = PageList<Author>.Created(authordata, pageNumber, pageSize, MinPrice, MaxPrice);
 
             return View(Page);
             
         }
         [HttpGet]
-        public async Task<IActionResult> Search(string stringSearch, int pageNumber = 1, int pageSize = 5)
+        public async Task<IActionResult> Search(decimal? MinPrice, decimal? MaxPrice, string stringSearch, int pageNumber = 1, int pageSize = 5)
         {
             if (pageNumber < 1) pageNumber = 1;
             var searchauthor = await _authorRetriever.GetAllAuthorsAsync();
             var searchauthordata = searchauthor.AsQueryable().Where(s => s.AuthorName!.Contains(stringSearch)
                 || s.AuthorContry!.Contains(stringSearch) || s.AuthorNo.ToString().Contains(stringSearch));
-            var page = PageList<Author>.Create(searchauthordata, pageNumber, pageSize);
+            var page = PageList<Author>.Created(searchauthordata, pageNumber, pageSize, MinPrice, MaxPrice);
             return View("AuthorIndex", page);
         }
         [HttpGet]
@@ -70,8 +70,17 @@ namespace Book_Management.Controllers
         [HttpPost]
         public async Task<IActionResult> AuthorAdd(Author model)
         {
-            var authexist = _authorRetriever.GetAllAuthorsAsync();
-            //var existance = authexist.Any(a=> a.AuthorExist)
+            var authexist = await _authorRetriever.GetAllAuthorsAsync();
+            var newauthor = model.AuthorNo;
+            bool existance = authexist.Any(a => a.AuthorExist && a.AuthorNo == newauthor);
+            if (existance)
+            {
+                ModelState.AddModelError("AuthorNo", "Same Author number exist");
+            }
+            if(!ModelState.IsValid)
+            {
+                return View(model);
+            }
             await _authorRetriever.AddAuthor(model);
             return RedirectToAction("AuthorIndex");
         }
@@ -96,6 +105,22 @@ namespace Book_Management.Controllers
         [HttpPost]
         public async Task<IActionResult> AuthorEdit(List<Author> editAuthor)
         {
+            var authexist = await _authorRetriever.GetAllAuthorsAsync();
+            for (int i   = 0; i < editAuthor.Count; i++)
+            {
+
+                var author = editAuthor[i];
+                var authorno = author.AuthorNo;
+                bool existance = authexist.Any(a => a.AuthorExist && a.AuthorNo == authorno);
+                if (existance)
+                {
+                    ModelState.AddModelError($"[{i}].AuthorNo", "Same Author number exist");
+                }
+            }
+            if (!ModelState.IsValid)
+            {
+                return View(editAuthor);
+            }
             foreach (var auth in editAuthor)
             {
                 await _authorRetriever.EditAuthor(auth);

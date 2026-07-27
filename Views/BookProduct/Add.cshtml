@@ -28,9 +28,17 @@
                 <input type="hidden" asp-for="AuthorID" value="@ViewBag.AuthorExist" />
             }
             @if (ViewBag.AuthorExist == null)
-            {
-                <input type="text" asp-for="AuthorID" class="form-control" placeholder="-Select or Search-" list="authordata" autocomplete="off"/>
-                <datalist id="authordata">
+            {   
+                <div class="w-100 position-relative">
+                    <input type="text" class="form-control" placeholder="-Select or Search-" id="searchbar" autocomplete="off" />
+                    <select asp-for="AuthorID" id="searchbarmenu"
+                            asp-items="ViewBag.AuthorList"
+                            class="form-control position-absolute start-0 w-100 shadow-sm" size="5" style="display: none; z-index: 1000; margin-top: 2px;">
+                        <option value="">-- Select Author --</option>
+                    </select>
+                </div>
+                <input type="hidden" asp-for="AuthorID" value="@ViewBag.AuthorExist" />
+                @* <datalist id="authordata">
                     @if (@ViewBag.AuthorList != null)
                     {
                         foreach (var item in ViewBag.AuthorList)
@@ -38,7 +46,7 @@
                             <option value="@item.Value">@item.Text</option>
                         }
                     }
-                </datalist>
+                </datalist> *@
             }
         </div>
 
@@ -47,6 +55,7 @@
     <div>
         <label>ISBN No.:</label>
         @Html.TextBoxFor(m => m.ISBN, new { @class = "form-control", type = "number"})
+        <span asp-validation-for="ISBN" class="text-danger small"></span>
     </div>
 
     <div class="form-group">
@@ -68,4 +77,8 @@
 
     <button type="submit" class="btn btn-success">Save Book</button>
     <a asp-action="Index" class="btn btn-outline-dark">Back to List</a>
+}
+@section Scripts
+{
+    <script src="~/js/DropSearch.js" asp-append-version="true"></script>
 }

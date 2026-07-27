@@ -10,5 +10,6 @@ namespace Book_Management.Infrastructure.IServices
         Task Delete(int id);
         Task Add(BookProduct addingbook);
         Task Publish(int id);
+        Task<(IEnumerable<BookProduct> Books, int TotalCount, decimal? MinPrice, decimal? MaxPrice)> GetPageAsync(int pageNumber, int pageSize, decimal? MinPrice,decimal? MaxPrice);
     }
 }

@@ -21,7 +21,29 @@ namespace Book_Management.Infrastructure.Services
             _connectionString = _configuration.GetConnectionString("SQLServerConnection");
         }
         
-        public async Task EditBook(BookProduct editBook)// model
+        public async Task<(IEnumerable<BookProduct> Books, int TotalCount, decimal? MinPrice, decimal? MaxPrice)> GetPageAsync(int pageNumber, int pageSize, decimal? MinPrice, decimal? MaxPrice)
+        {
+            using (IDbConnection db = new SqlConnection(_connectionString))
+            {
+                var parameters = new DynamicParameters();
+                parameters.Add("@pageNumber", pageNumber < 1 ? 1 : pageNumber);
+                parameters.Add("@pageSize", pageSize);
+                parameters.Add("@TotalCount", dbType:DbType.Int32, direction:ParameterDirection.Output);
+                parameters.Add("@MinPrice", MinPrice);
+                parameters.Add("@MaxPrice", MaxPrice);
+
+                var books = await db.QueryAsync<BookProduct, Author, BookProduct>("spBook_GetPage",
+                    (book,author) => { book.Author = author; return book; },
+                    parameters,
+                    splitOn:"ID",
+                    commandType:CommandType.StoredProcedure
+                );
+                int totalcount = parameters.Get<int>("@TotalCount");
+                
+                return(books, totalcount, MinPrice, MaxPrice);
+            }
+        }
+        public async Task EditBook(BookProduct editBook)// model-
         {
             using (IDbConnection db = new SqlConnection(_connectionString))
             {

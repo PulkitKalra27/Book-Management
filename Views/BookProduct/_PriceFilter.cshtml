@@ -1,0 +1,23 @@
+﻿@model List<Book_Management.Models.BookProduct>
+<div class="row">
+	@* @if (!Model.Any())
+	{
+		<div class="col-12 text-center p-5">
+			<p class="text-muted">No Book Found</p>
+		</div>
+	}
+	else
+	{
+		@foreach(var items in Model)
+		{
+			<div class="col-md-4 mb-4">
+				<div class="card h-100 shadow-sm">
+					<div class="card-body">
+						<h5 class="card-title">@items.BookTitle</h5>
+						<p class="card-text text-success font-weight-bold">₹@items.Price.ToString("N2")</p>
+					</div>
+				</div>
+			</div>
+		}
+	} *@
+</div>
