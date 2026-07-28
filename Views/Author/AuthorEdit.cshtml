@@ -1,9 +1,14 @@
 ﻿@model List<Book_Management.Models.Author>
+@inject Book_Management.Infrastructure.IServices.IAuthorRetriever AuthorRetriever
+
 <form asp-action="AuthorEdit" method="post">
     <table class="table" id="authorForm">
         <thead>
             @for (int i = 0; i < Model.Count; i++)
             {
+                var AuthorData = await AuthorRetriever.GetAuthorByIDAsync(Model[i].ID);
+                var authorbooks = AuthorData?.books;
+                
                 <tr>
                     <input type="hidden" asp-for="@Model[i].ID" />
                 </tr>
@@ -31,7 +36,7 @@
                     <th>Author Books</th>
                     <td>
                         @{
-                            var showbooks = string.Join(", ", Model[i].books.Select(b => b.BookTitle));
+                            var showbooks = string.Join(", ", authorbooks!.Select(b => b.BookTitle));
                          }
                         <input type="text" value="@showbooks" class="form-control" readonly/>
                     </td>
