@@ -31,36 +31,44 @@
     });
 }
 
-document.addEventListener('DOMContentLoaded', function () {
+$(document).ready(function () {
     const url = new URLSearchParams(window.location.search);
     const action = url.get('actionType');
 
     if (action === 'Details') { 
-        document.getElementById('DetailsView').classList.remove('d-none');
-        const hidebtns = document.querySelectorAll('.btnhide');
-        hidebtns.forEach(Button => {
-            Button.classList.add('d-none');
-        });
-        document.getElementById('btnshow').classList.remove('d-none');
-        const inputs = document.querySelectorAll('.toggle-input');
-        inputs.forEach(input => {
-            input.readOnly = true;
-            input.classList.remove('form-control');
-        });
+        $('#DetailsView').removeClass('d-none');
+        $('.btnhide').hide();
+        $('#btnshow').removeClass('d-none');
+        $('.toggle-input').prop('readonly', true).removeClass('form-control');
+        // document.getElementById('DetailsView').classList.remove('d-none');
+        // const hidebtns = document.querySelectorAll('.btnhide');
+        // hidebtns.forEach(Button => {
+        //     Button.classList.add('d-none');
+        // });
+        // document.getElementById('btnshow').classList.remove('d-none');
+        // const inputs = document.querySelectorAll('.toggle-input');
+        // inputs.forEach(input => {
+        //     input.readOnly = true;
+        //     input.classList.remove('form-control');
+        // });
     }
 });
 
 function EditMode() {
-    const inputs = document.querySelectorAll('.toggle-input');
-    inputs.forEach(input => {
-        input.readOnly = false;
-        input.classList.add('form-control');
-    });
-    const hidebtns = document.querySelectorAll('.btnhide');
-    hidebtns.forEach(Button => {
-        Button.classList.remove('d-none');
-    });
-    document.getElementById('btnshow').classList.add('d-none');
+    $('.toggle-input').prop('readonly', false).addClass('form-control');
+    $('.btnhide').show();
+    $('#btnshow').addClass('d-none');
+    $('#DetailsView').addClass('d-none')
+    // const inputs = document.querySelectorAll('.toggle-input');
+    // inputs.forEach(input => {
+    //     input.readOnly = false;
+    //     input.classList.add('form-control');
+    // });
+    // const hidebtns = document.querySelectorAll('.btnhide');
+    // hidebtns.forEach(Button => {
+    //     Button.classList.remove('d-none');
+    // });
+    // document.getElementById('btnshow').classList.add('d-none');
 }
 
  
