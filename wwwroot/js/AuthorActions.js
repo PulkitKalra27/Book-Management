@@ -1,9 +1,9 @@
 ﻿function ConfirmAuthorAction(authorId, actionType, authorname) {
     const isDelete = actionType.toLowerCase() === 'delete';
-    const titletxt = "Are you sure?";
-    const bodytxt = `Delete the author: ${authorname}`;
-    const confirmButtonText = "Yes, Delete it";
-    const confirmButtonColor = "#dc3545";
+    const titletxt = isDelete ? "Are you sure?" : "Authorize Access?";
+    const bodytxt = isDelete ? `Delete the author: ${authorname}` : `Generate the Token for: ${authorname}`;
+    const confirmButtonText = isDelete ? "Yes, Delete it" : "Yes, Authorize";
+    const confirmButtonColor = isDelete ? "#dc3545" : "#ffc107";
 
     Swal.fire({
         title: titletxt,
@@ -18,6 +18,10 @@
             if (isDelete) {
                 document.getElementById('deleteAuthorIdHidden').value = authorId;
                 document.getElementById('globalDeleteForm').submit();
+            }
+            else {
+                document.getElementById('AuthorizeAuthorIdHidden').value = authorId;
+                document.getElementById('globalAuthorizeForm').submit();
             }
             Swal.fire({
                 title: 'Success ✓',

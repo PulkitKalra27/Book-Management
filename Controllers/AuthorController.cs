@@ -1,9 +1,14 @@
-﻿using Book_Management.Infrastructure.IServices;
+﻿using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using Book_Management.Infrastructure.IServices;
 using Book_Management.Infrastructure.Services;
 using Book_Management.Models;
 using Book_Management.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Book_Management.Controllers
 {
@@ -11,12 +16,43 @@ namespace Book_Management.Controllers
     {
         private readonly IBookRetriever _bookretriever;
         private readonly IAuthorRetriever _authorRetriever;
-
-        public AuthorController(IAuthorRetriever authorRetriever, IBookRetriever bookRetriever)
+        private readonly IConfiguration _configuration;
+        public AuthorController(IAuthorRetriever authorRetriever, IBookRetriever bookRetriever, IConfiguration configuration)
         {
             _bookretriever = bookRetriever;
-
             _authorRetriever = authorRetriever;
+            _configuration = configuration;
+        }
+        [HttpPost]
+        public IActionResult AuthorAuthorize(int authorid)
+        {
+            var claims = new[]
+            {
+
+                new Claim(ClaimTypes.NameIdentifier, authorid.ToString()),
+                new Claim("AuthorizedAuthorID",authorid.ToString()),
+                new Claim(ClaimTypes.Role, "Author")
+            };
+            var secretkey = _configuration["JwtSettings:SecretKey"];
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretkey!));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+            var token = new JwtSecurityToken(
+                issuer: _configuration["JwtSettings:Issuer"],
+                audience: _configuration["JwtSettings:Audience"],
+                claims: claims,
+                expires: DateTime.UtcNow.AddMinutes(60),
+                signingCredentials: creds
+                );
+            var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
+            Response.Cookies.Append("X-Access-Token", tokenString, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTime.UtcNow.AddMinutes(60)
+            });
+            //return RedirectToAction("AuthorEdit", new { id = authorid, actionType = "Details" });
+            return RedirectToAction("AuthorIndex");
         }
         [HttpGet]
         public async Task<IActionResult> AuthorIndex(decimal? MinPrice, decimal? MaxPrice,string Sorting = "default", int pageNumber = 1, int pageSize = 5)
